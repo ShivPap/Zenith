@@ -288,8 +288,14 @@ export default function AIPanel({ open, onClose }: Props) {
   }
 
   function clearHistory() {
+    // Clearing mid-reply must also end the stream; otherwise isStreaming stays
+    // true with no drip left to reset it, and the input stays disabled.
+    abortRef.current?.abort()
+    genRef.current++
     stopDrip()
     queueRef.current = ''
+    fetchDoneRef.current = true
+    setIsStreaming(false)
     setHistories((prev) => ({ ...prev, [activeAgent]: [] }))
   }
 
