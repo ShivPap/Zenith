@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Zenith
 
-## Getting Started
+**Every market. One command center.**
 
-First, run the development server:
+Zenith is an AI-powered portfolio dashboard. It brings your holdings into one live view, puts a technical signal and a written AI take on every position, ranks the news by how much it moves the stocks you own, and lets you ask an AI analyst about your portfolio, which answers in text and draws charts when they help.
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+## What it does
+
+| | |
+|---|---|
+| **Dashboard** | Net worth with a real trend chart (1D to 1Y), AI insight cards, and every holding with its signal (strong buy to sell). |
+| **Stock deep dive** | Click any ticker for its price chart, period stats, a streaming "Zenith's take" and the news that mentions it. |
+| **Markets** | Trending stocks with sparklines, search, a watchlist, and a compare chart for any mix of tickers. |
+| **News** | Headlines ranked by relevance to your positions and watchlist, each with a streaming portfolio take and the macro context. |
+| **AI analyst desk** | Four agents (Analyst, Research, Valuation, Models) grounded in your live portfolio, market regime and news. A morning briefing writes itself when you open it. |
+| **Broker linking** | Read-only brokerage connections through Plaid (runs against Plaid's sandbox in this repo). |
+| **Alerts** | Price, signal-flip and news rules, evaluated in the background. |
+
+![AI analyst drawing a chart](docs/screenshots/ai-analyst.png)
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/stock-panel.png" alt="Stock panel with AI take"></td>
+    <td><img src="docs/screenshots/compare.png" alt="Watchlist compare chart"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/news-analysis.png" alt="News with portfolio take"></td>
+    <td></td>
+  </tr>
+</table>
+
+## How it is built
+
+**Frontend:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4, Recharts, Framer Motion.
+
+**Backend:** FastAPI on Python 3.9, async SQLAlchemy (SQLite locally, PostgreSQL in production), APScheduler for background jobs, slowapi rate limiting.
+
+**Data and services:** Anthropic API for the AI features, Yahoo Finance for prices and charts, Finnhub for news, Plaid for brokerage linking, Stripe for billing (scaffolded).
+
+Some details worth a look:
+
+- **Streaming AI with charts.** Agents stream plain text. When a chart helps, they emit a fenced `chart` block that the frontend parses mid-stream and renders as an animated bar or donut chart (`components/AgentChart.tsx`).
+- **Auth and data scoping.** Short-lived JWT access tokens with rotating, revocable refresh tokens in an httpOnly cookie. Portfolio, watchlist and alert queries are scoped to the signed-in user, with a regression test for cross-account broker linking (`backend/tests/test_plaid.py`) and input-validation edge cases (`test_edge_cases.py`).
+- **Encrypted broker tokens.** Plaid access tokens are encrypted at rest.
+- **Plan gating on the server.** Free, Operator and Quant tiers are enforced by the API, not just hidden in the UI.
+- **Honest signal evaluation.** `backend/scripts/eval_signal_accuracy.py` backtests the buy and sell signals against SPY over two years of data. The [result](backend/scripts/eval_results/2026-07-28-signal-accuracy.md) is that the technical signals show no predictive edge in that sample, and the write-up says so. The AI stock take now weighs the macro regime alongside the technical signal instead of leaning on it alone.
+
+## Run it locally
+
+You need Node 20+ and Python 3.9+.
+
+**1. Backend** (port 8000)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env        # then fill in the keys you have
+python seed.py              # creates the demo account
+uvicorn main:app --reload --port 8000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+For local use, set `DATABASE_URL=sqlite+aiosqlite:///./zenith.db` in `backend/.env`. The AI features need `ANTHROPIC_API_KEY`; news needs `FINNHUB_API_KEY`; broker linking needs Plaid sandbox keys. Everything else runs without keys.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**2. Frontend** (port 3000)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local
+npm run dev
+```
 
-## Learn More
+Open http://localhost:3000 and sign in with **demo@zenith.app** / **demo1234**.
 
-To learn more about Next.js, take a look at the following resources:
+**Tests**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+cd backend && pytest          # 45 tests, in-memory SQLite
+npx tsc --noEmit              # type check the frontend
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Status
 
-## Deploy on Vercel
+Zenith is a working demo, run locally. Broker linking uses Plaid's sandbox; moving to production needs Plaid production access, a hosted PostgreSQL database and fresh secrets, which are listed in `backend/.env.example`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built by Shivam Papneja.
