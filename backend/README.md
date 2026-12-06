@@ -25,8 +25,9 @@ cp .env.example .env
 # createdb zenith
 # createdb zenith_test
 
-# 5. Seed initial data (requires DATABASE_URL in .env pointing to a running PostgreSQL)
-# python seed.py
+# 5. Create the demo account (demo@zenith.app / demo1234, 5 positions).
+#    Works with SQLite locally: DATABASE_URL=sqlite+aiosqlite:///./zenith.db
+python seed.py
 
 # 6. Start dev server
 uvicorn main:app --reload --port 8000

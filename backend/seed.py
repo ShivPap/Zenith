@@ -1,34 +1,60 @@
 # backend/seed.py
-"""Run once to populate DB with initial positions and brokers."""
+"""Create a demo account with a small portfolio so the app can be explored locally.
+
+Usage (from the backend directory, with .env configured):
+    python seed.py
+
+Safe to run more than once: an existing demo account is left as it is.
+"""
 import asyncio
+
+from sqlalchemy import select
+
 from database import init_db, AsyncSessionLocal
-from models import Position, Broker
+from models import Position, User
+from services.auth import hash_password
 
+DEMO_EMAIL = "demo@zenith.app"
+DEMO_PASSWORD = "demo1234"  # local demo only, never a real credential
 
-POSITIONS = [
-    Position(ticker="NVDA",  company="NVIDIA Corp",    shares=24,  color="#4a9eff"),
-    Position(ticker="AAPL",  company="Apple Inc",       shares=118, color="#00d4aa"),
-    Position(ticker="MSFT",  company="Microsoft Corp",  shares=85,  color="#a78bfa"),
-    Position(ticker="TSLA",  company="Tesla Inc",       shares=65,  color="#f59e0b"),
-    Position(ticker="AMZN",  company="Amazon.com Inc",  shares=42,  color="#ec4899"),
-    Position(ticker="GOOGL", company="Alphabet Inc",    shares=28,  color="#6366f1"),
-    Position(ticker="META",  company="Meta Platforms",  shares=12,  color="#14b8a6"),
-]
-
-BROKERS = [
-    Broker(name="Fidelity",  accounts_label="2 accounts", value_usd=184320),
-    Broker(name="Robinhood", accounts_label="1 account",  value_usd=88001),
-    Broker(name="Schwab",    accounts_label="IRA",        value_usd=12400),
+DEMO_POSITIONS = [
+    # ticker, company, shares, avg_cost, color
+    ("AAPL", "Apple Inc.", 15, 193.20, "#4a9eff"),
+    ("NVDA", "NVIDIA Corp.", 8, 197.50, "#a78bfa"),
+    ("MSFT", "Microsoft Corp.", 10, 420.00, "#34d399"),
+    ("TSLA", "Tesla Inc.", 12, 180.00, "#f59e0b"),
+    ("META", "Meta Platforms", 6, 560.00, "#f87171"),
 ]
 
 
-async def seed():
+async def seed() -> None:
     await init_db()
     async with AsyncSessionLocal() as db:
-        for obj in POSITIONS + BROKERS:
-            db.add(obj)
+        existing = await db.scalar(select(User).where(User.email == DEMO_EMAIL))
+        if existing:
+            print(f"Demo account already exists: {DEMO_EMAIL}")
+            return
+
+        user = User(
+            email=DEMO_EMAIL,
+            password_hash=hash_password(DEMO_PASSWORD),
+            full_name="Demo User",
+            subscription_tier="operator",
+        )
+        db.add(user)
+        await db.flush()
+
+        for ticker, company, shares, avg_cost, color in DEMO_POSITIONS:
+            db.add(Position(
+                user_id=user.id,
+                ticker=ticker,
+                company=company,
+                shares=shares,
+                avg_cost=avg_cost,
+                color=color,
+            ))
         await db.commit()
-    print("Seeded positions and brokers.")
+    print(f"Created demo account {DEMO_EMAIL} / {DEMO_PASSWORD} with {len(DEMO_POSITIONS)} positions.")
 
 
 if __name__ == "__main__":
