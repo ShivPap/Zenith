@@ -2,7 +2,10 @@
 
 **Every market. One command center.**
 
-Zenith is an AI-powered portfolio dashboard. It brings your holdings into one live view, puts a technical signal and a written AI take on every position, ranks the news by how much it moves the stocks you own, and lets you ask an AI analyst about your portfolio, which answers in text and draws charts when they help.
+Zenith is an AI-powered portfolio dashboard. It brings your holdings into one live view, puts a technical signal and a written AI take on every position, tags each headline with its macro impact and turns it into advice for your holdings, and lets you ask an AI analyst about your portfolio, which answers in text and draws charts when they help.
+
+<!-- DEMO VIDEO: drag zenith-promo.mp4 onto the line below in GitHub's editor -->
+
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
@@ -13,7 +16,7 @@ Zenith is an AI-powered portfolio dashboard. It brings your holdings into one li
 | **Dashboard** | Net worth with a real trend chart (1D to 1Y), AI insight cards, and every holding with its signal (strong buy to sell). |
 | **Stock deep dive** | Click any ticker for its price chart, period stats, a streaming "Zenith's take" and the news that mentions it. |
 | **Markets** | Trending stocks with sparklines, search, a watchlist, and a compare chart for any mix of tickers. |
-| **News** | Headlines ranked by relevance to your positions and watchlist, each with a streaming portfolio take and the macro context. |
+| **News** | Headlines ranked by relevance to your positions and watchlist. Each one is tagged with its macro impact (risk-on, risk-off, hawkish, dovish) and comes with a streaming take on what it means for your portfolio. |
 | **AI analyst desk** | Four agents (Analyst, Research, Valuation, Models) grounded in your live portfolio, market regime and news. A morning briefing writes itself when you open it. |
 | **Broker linking** | Read-only brokerage connections through Plaid (runs against Plaid's sandbox in this repo). |
 | **Alerts** | Price, signal-flip and news rules, evaluated in the background. |
@@ -47,9 +50,9 @@ Some details worth a look:
 - **Plan gating on the server.** Free, Operator and Quant tiers are enforced by the API, not just hidden in the UI.
 - **Honest signal evaluation.** `backend/scripts/eval_signal_accuracy.py` backtests the buy and sell signals against SPY over two years of data. The [result](backend/scripts/eval_results/2026-07-28-signal-accuracy.md) is that the technical signals show no predictive edge in that sample, and the write-up says so. The AI stock take now weighs the macro regime alongside the technical signal instead of leaning on it alone.
 
-## Run it locally
+## Run it yourself
 
-You need Node 20+ and Python 3.9+.
+Optional: the video and screenshots above show everything working. To try it on your own machine, you need Node 20+ and Python 3.9+, and the app runs entirely on your computer.
 
 **1. Backend** (port 8000)
 
@@ -83,6 +86,6 @@ npx tsc --noEmit              # type check the frontend
 
 ## Status
 
-Zenith is a working demo, run locally. Broker linking uses Plaid's sandbox; moving to production needs Plaid production access, a hosted PostgreSQL database and fresh secrets, which are listed in `backend/.env.example`.
+Zenith is a working demo that runs locally; there is no hosted version yet. Broker linking uses Plaid's sandbox; moving to production needs Plaid production access, a hosted PostgreSQL database and fresh secrets, which are listed in `backend/.env.example`.
 
 Built by Shivam Papneja.
