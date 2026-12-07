@@ -87,3 +87,7 @@ npx tsc --noEmit              # type check the frontend
 Zenith is a working demo that runs locally; there is no hosted version yet. Broker linking uses Plaid's sandbox; moving to production needs Plaid production access, a hosted PostgreSQL database and fresh secrets, which are listed in `backend/.env.example`.
 
 Built by Shivam Papneja.
+
+## License
+
+© 2026 Shivam Papneja. All rights reserved. The code is public so it can be read and reviewed; it may not be copied, modified or redistributed without permission.
