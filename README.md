@@ -75,8 +75,6 @@ echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local
 npm run dev
 ```
 
-Open http://localhost:3000 and sign in with **demo@zenith.app** / **demo1234**.
-
 **Tests**
 
 ```bash
